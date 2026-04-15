@@ -1,0 +1,63 @@
+﻿@page "/"
+@using BlazorTodoApp.Models
+
+<PageTitle>Список справ</PageTitle>
+
+<h1>Список справ</h1>
+
+<div style="margin-bottom: 20px;">
+    <input @bind="newTaskTitle" placeholder="Введіть нове завдання" />
+    <button @onclick="AddTask">Додати</button>
+</div>
+
+@if (tasks.Count == 0)
+{
+    <p>Список справ порожній.</p>
+}
+else
+{
+    <ul>
+        @foreach (var task in tasks)
+        {
+            <li style="margin-bottom: 10px;">
+                <input type="checkbox" @bind="task.IsDone" />
+                <span style="@(task.IsDone ? "text-decoration: line-through; color: gray;" : "")">
+                    @task.Title
+                </span>
+                <button @onclick="() => DeleteTask(task)" style="margin-left: 10px;">
+                    Видалити
+                </button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string newTaskTitle = "";
+
+    private List<TodoItem> tasks = new()
+    {
+        new TodoItem { Title = "Вивчити Blazor", IsDone = false },
+        new TodoItem { Title = "Виконати лабораторну", IsDone = false },
+        new TodoItem { Title = "Завантажити на GitHub", IsDone = true }
+    };
+
+    private void AddTask()
+    {
+        if (!string.IsNullOrWhiteSpace(newTaskTitle))
+        {
+            tasks.Add(new TodoItem
+            {
+                Title = newTaskTitle,
+                IsDone = false
+            });
+
+            newTaskTitle = "";
+        }
+    }
+
+    private void DeleteTask(TodoItem task)
+    {
+        tasks.Remove(task);
+    }
+}
